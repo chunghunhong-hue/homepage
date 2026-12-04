@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>재무와 클래식의 아카이브 | 개인 홈페이지</title>
+  <style>
+    :root {
+      --primary: #1a2a40;      /* 클래식 네이비 */
+      --accent: #b8860b;       /* 골드 포인트 */
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+      --border: #e0e0e0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* 헤더 & 상단 네비게이션 */
+    header {
+      background-color: var(--primary);
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo span { color: var(--accent); }
+
+    .header-icons {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 0.5rem 0.9rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.2s;
+      text-decoration: none;
+    }
+    .icon-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* 게시판 탭 메뉴 */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.8rem;
+    }
+
+    .tab-btn {
+      padding: 0.65rem 1.2rem;
+      border: none;
+      background: #e9ecef;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-btn:hover:not(.active) { background: #dde2e6; }
+
+    /* 게시판 본문 영역 */
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .board-desc { color: var(--muted); font-size: 0.92rem; }
+
+    .write-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .write-btn:hover { opacity: 0.9; }
+
+    /* 게시글 목록 */
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .post-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .post-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+    .post-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--primary);
+    }
+    .post-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+    .post-preview {
+      font-size: 0.95rem;
+      color: #444;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 글쓰기 폼 영역 */
+    .write-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    .write-box.show { display: block; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: inherit;
+    }
+    .form-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+
+    /* 모달 (자기소개, 연락처, 글 상세보기) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      max-width: 600px;
+      width: 100%;
+      border-radius: 10px;
+      padding: 2rem;
+      position: relative;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .modal h2 { color: var(--primary); margin-bottom: 1rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+    .modal-body { white-space: pre-line; line-height: 1.7; color: #333; }
+
+    /* 푸터 */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더: 로고 + 자기소개/연락처 아이콘 -->
+  <header>
+    <div class="logo">🎼 <span>Finance &amp; Classic</span></div>
+    <div class="header-icons">
+      <button class="icon-btn" onclick="openModal('aboutModal')" title="자기소개 문서 보기">
+        👤 <span>나를 소개합니다</span>
+      </button>
+      <button class="icon-btn" onclick="openModal('contactModal')" title="연락처 보기">
+        ✉️ <span>연락처</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 4개 게시판 탭 -->
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchBoard('finance', this)">1. 재무 및 금융 생각</button>
+      <button class="tab-btn" onclick="switchBoard('opera', this)">2. 오페라 자료 및 글</button>
+      <button class="tab-btn" onclick="switchBoard('classic', this)">3. 고전음악·음악가·단체</button>
+      <button class="tab-btn" onclick="switchBoard('qna', this)">💬 질문 게시판 (누구나)</button>
+    </nav>
+
+    <!-- 게시판 상단 안내 및 글쓰기 버튼 -->
+    <div class="board-header">
+      <div>
+        <h2 id="boardTitle">1. 재무 및 금융 생각</h2>
+        <p id="boardDesc" class="board-desc">거시경제, 기업 재무, 투자 철학에 관한 개인적인 단상을 기록합니다.</p>
+      </div>
+      <button class="write-btn" onclick="toggleWriteBox()">✏️ 글쓰기</button>
+    </div>
+
+    <!-- 글쓰기 입력 폼 -->
+    <div id="writeBox" class="write-box">
+      <div class="form-group">
+        <label>작성자</label>
+        <input type="text" id="postAuthor" placeholder="이름 또는 닉네임" />
+      </div>
+      <div class="form-group">
+        <label>제목</label>
+        <input type="text" id="postTitle" placeholder="글 제목을 입력하세요" />
+      </div>
+      <div class="form-group">
+        <label>내용</label>
+        <textarea id="postContent" rows="5" placeholder="내용을 입력하세요"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="tab-btn" onclick="toggleWriteBox()">취소</button>
+        <button class="write-btn" onclick="addPost()">등록하기</button>
+      </div>
+    </div>
+
+    <!-- 게시글 리스트가 렌더링되는 곳 -->
+    <section id="postList" class="post-list"></section>
+  </main>
+
+  <!-- 1. 자기소개 모달 (클릭 시 연결되는 문서) -->
+  <div id="aboutModal" class="modal-overlay" onclick="closeModalOnBg(event, 'aboutModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('aboutModal')">&times;</button>
+      <h2>👤 나를 소개합니다</h2>
+      <div class="modal-body">
+안녕하세요. 이성과 감성의 균형을 추구하는 공간에 오신 것을 환영합니다.
+
+<strong>[관심 분야 1: 재무와 금융]</strong>
+숫자 이면에 숨겨진 기업의 본질과 자본의 흐름을 분석하는 일을 좋아합니다. 단기적인 시장의 소음보다 장기적인 가치 창출과 리스크 관리에 대한 생각을 정리해 공유합니다.
+
+<strong>[관심 분야 2: 오페라와 고전음악]</strong>
+무대 위 종합예술인 오페라의 드라마와 성악가들의 해석, 그리고 시대를 초월한 교향곡·실내악·연주 단체들의 기록을 아카이빙합니다.
+
+<strong>[소통]</strong>
+재무나 음악에 대해 궁금한 점, 혹은 함께 나누고 싶은 이야기가 있다면 '질문 게시판'이나 상단 연락처를 통해 편하게 남겨주세요.
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 연락처 모달 -->
+  <div id="contactModal" class="modal-overlay" onclick="closeModalOnBg(event, 'contactModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('contactModal')">&times;</button>
+      <h2>✉️ 연락처 (Contact)</h2>
+      <div class="modal-body">
+        <p><strong>• 이메일:</strong> your.email@example.com</p>
+        <p><strong>• 블로그 / 브런치:</strong> https://example.com</p>
+        <p><strong>• LinkedIn:</strong> ://linkedin.com</p>
+        <br />
+        <p style="color:#666; font-size:0.9rem;">* 기고 요청, 음악 및 재무 관련 교류는 이메일로 연락 주시면 회신드리겠습니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 게시글 상세 보기 모달 -->
+  <div id="detailModal" class="modal-overlay" onclick="closeModalOnBg(event, 'detailModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+      <h2 id="detailTitle">제목</h2>
+      <p id="detailMeta" class="post-meta" style="margin-bottom:1rem;"></p>
+      <div id="detailContent" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 Finance &amp; Classic Personal Archive. All rights reserved.
+  </footer>
+
+  <script>
+    // 게시판 메타 정보
+    const boardInfo = {
+      finance: {
+        title: "1. 재무 및 금융 생각",
+        desc: "거시경제, 기업 재무, 투자 철학에 관한 개인적인 단상을 기록합니다.",
+        defaultAuthor: "운영자"
+      },
+      opera: {
+        title: "2. 오페라 자료 및 글",
+        desc: "오페라 작품 해설, 대본(리브레토) 분석, 명연출 및 공연 감상평을 모읍니다.",
+        defaultAuthor: "운영자"
+      },
+      classic: {
+        title: "3. 고전음악·음악가·단체",
+        desc: "작곡가, 지휘자, 연주자 및 오케스트라·실내악단에 관한 글과 자료입니다.",
+        defaultAuthor: "운영자"
+      },
+      qna: {
+        title: "💬 질문 게시판 (누구나 작성 가능)",
+코드를 사용할 때는 주의가 필요합니다.
+desc: "재무, 금융, 오페라, 고전음악 등 무엇이든 자유롭게 질문하고 의견을 남겨주세요.",
+defaultAuthor: "방문자"
+}
+};
+// 초기 샘플 데이터 (브라우저 localStorage에 저장되어 새로고침해도 유지됨)
+const initialPosts = {
+finance: [
+{
+id: 1,
+title: "금리 사이클과 현금흐름 할인(DCF) 가치평가의 본질",
+author: "운영자",
+date: "2026-12-01",
+content: "할인율의 변화가 성장주와 가치주의 내재가치에 미치는 영향을 정리해 보았습니다. 결국 핵심은 미래 잉여현금흐름의 지속 가능성입니다."
+}
+],
+opera: [
+{
+id: 2,
+title: "베르디 <돈 카를로> 4막 버전과 5막(퐁텐블로) 버전 비교",
+author: "운영자",
+date: "2026-12-02",
+content: "극적 긴장감을 중시한 1884년 밀라노 4막 개정판과 인물들의 심리적 서사가 온전히 살아있는 5막 판본의 음악적 차이를 살펴봅니다."
+}
+],
+classic: [
+{
+id: 3,
+title: "현악사중주단들의 음향적 개성: 부다페스트에서 에벤 콰르텟까지",
+author: "운영자",
+date: "2026-12-03",
+content: "시대별 대표 실내악 단체들의 보잉(활쓰기)과 앙상블 밸런스 변화를 정리한 노트입니다."
+}
+],
+qna: [
+{
+id: 4,
+title: "오페라 입문자에게 추천해주실 만한 첫 작품이 있을까요?",
+author: "음악애호가",
+date: "2026-12-04",
+content: "클래식 교향곡은 자주 듣는데 오페라는 아직 낯섭니다. 처음 보기 좋은 작품이나 영상물 추천 부탁드립니다!"
+}
+]
+};
+let currentBoard = 'finance';
+let postsData = JSON.parse(localStorage.getItem('myHomepagePosts')) || initialPosts;
+// 게시판 전환
+function switchBoard(boardKey, btnElement) {
+currentBoard = boardKey;
+document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+btnElement.classList.add('active');
+document.getElementById('boardTitle').innerText = boardInfo[boardKey].title;
+document.getElementById('boardDesc').innerText = boardInfo[boardKey].desc;
+document.getElementById('writeBox').classList.remove('show');
+renderPosts();
+}
+// 게시글 목록 렌더링
+function renderPosts() {
+const listEl = document.getElementById('postList');
+const posts = postsData[currentBoard] || [];
+if (posts.length === 0) {
+listEl.innerHTML = <div class="post-card" style="text-align:center; color:#888;">아직 등록된 글이 없습니다. 첫 글을 작성해 보세요!</div>;
+return;
+}
+listEl.innerHTML = posts.map(post => <article class="post-card" onclick="openPostDetail(${post.id})"> <div class="post-title">${escapeHtml(post.title)}</div> <div class="post-meta">작성자: ${escapeHtml(post.author)} | 작성일: ${post.date}</div> <div class="post-preview">${escapeHtml(post.content)}</div> </article>).join('');
+}
+// 글쓰기 폼 열기/닫기
+function toggleWriteBox() {
+const box = document.getElementById('writeBox');
+box.classList.toggle('show');
+document.getElementById('postAuthor').value = boardInfo[currentBoard].defaultAuthor;
+}
+// 새 글 등록
+function addPost() {
+const author = document.getElementById('postAuthor').value.trim() || '익명';
+const title = document.getElementById('postTitle').value.trim();
+const content = document.getElementById('postContent').value.trim();
+if (!title || !content) {
+alert('제목과 내용을 모두 입력해주세요.');
+return;
+}
+const today = new Date().toISOString().split('T')[0];
+const newPost = {
+id: Date.now(),
+title,
+author,
+date: today,
+content
+};
+postsData[currentBoard].unshift(newPost);
+localStorage.setItem('myHomepagePosts', JSON.stringify(postsData));
+document.getElementById('postTitle').value = '';
+document.getElementById('postContent').value = '';
+document.getElementById('writeBox').classList.remove('show');
+renderPosts();
+}
+// 글 상세 보기
+function openPostDetail(id) {
+const post = postsData[currentBoard].find(p => p.id === id);
+if (!post) return;
+document.getElementById('detailTitle').innerText = post.title;
+document.getElementById('detailMeta').innerText = 작성자: ${post.author} | 작성일: ${post.date};
+document.getElementById('detailContent').innerText = post.content;
+openModal('detailModal');
+}
+// 모달 제어
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+// XSS 방지용 이스케이프
+function escapeHtml(str) {
+return str.replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
+}
+// 초기 실행
+renderPosts();
+
+
+
+### 사용 및 배포 방법
+1. 위 코드를 복사해 메모장이나 에디터(VS Code 등)에 붙여넣고 **`index.html`**이라는 이름으로 저장하세요.
+2. 저장된 파일을 더블클릭하면 웹 브라우저에서 바로 작동하며, 작성한 글은 브라우저(`localStorage`)에 자동 저장됩니다.
+3. **실제 인터넷에 공개**하려면 **GitHub Pages**, **Netlify**, 또는 **Vercel**에 `index.html` 파일을 업로드하면 무료로 개인 도메인 주소를 받을 수 있습니다.
+
+> **참고:** 현재 코드는 별도 서버 없이 브라우저에 글이 저장되는 형태이므로, 다른 방문자가 남긴 질문을 운영자가 확인하려면 추후 **Firebase**, **Supabase**, 또는 **Utterances(GitHub 기반 댓글/게시판)** 같은 무료 백엔드를 연결해야 합니다.
+
+<FollowUp>
+원하시면 다음 기능을 추가해 코드를 확장해 드릴 수 있습니다:
+* **관리자 비밀번호 기능** (1~3번 게시판은 본인만 글을 쓰고, 4번 질문 게시판만 누구나 작성 가능하도록 제한)
+* **실제 서버(Firebase 등) 연동 코드** (다른 사람이 남긴 질문을 내 컴퓨터에서도 실시간으로 확인)
+* **자기소개·연락처 내용** 및 **색상/폰트 디자인** 맞춤 수정
+</FollowUp>
+
